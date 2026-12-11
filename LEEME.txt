@@ -1,0 +1,45 @@
+GIVADU TV — PANEL IPTV MÓVIL (MVP)
+==================================
+Este paquete es un prototipo funcional para desplegar en un VPS Linux y administrar desde Android usando Chrome.
+
+INCLUYE
+- Panel adaptable a celular.
+- Acceso de administrador y contraseñas con hash.
+- Alta de usuarios, vencimientos, suspensión y renovación.
+- Límite de conexiones guardado como configuración.
+- Catálogo de streams y categorías.
+- Lista M3U individual por token de usuario.
+- Scanner web básico de enlaces multimedia visibles en HTML.
+- Docker y Docker Compose.
+
+LIMITACIONES IMPORTANTES
+- El límite de conexiones simultáneas todavía NO se aplica técnicamente. El campo se guarda, pero para imponerlo se necesita un proxy de reproducción con autenticación y heartbeat; los M3U estándar no notifican cada reproducción.
+- El scanner no ejecuta JavaScript como Chrome, no extrae enlaces de reproductores protegidos y no evade DRM, geobloqueos, CAPTCHA, inicios de sesión ni tokens privados.
+- No es un relay/CDN ni transcodificador. Los streams se reproducen desde el origen URL.
+- Clasificación y extracción son básicas; revisa manualmente resultados.
+- No contiene canales ni películas. Agrega solo contenido propio o con licencia/autorización.
+- Este MVP requiere endurecimiento antes de producción: HTTPS, CSRF, rate limiting, auditoría, copias de seguridad, pruebas y PostgreSQL si crece.
+
+HOSTING RECOMENDADO PARA EMPEZAR
+- VPS Ubuntu 24.04, 2 vCPU, 4 GB RAM, 40 GB SSD como punto de partida para el panel/control.
+- El ancho de banda de vídeo depende del volumen de reproducción y puede ser el mayor costo. Si solo administras listas que apuntan a proveedores/orígenes autorizados, el VPS no transporta el vídeo.
+- Contrata dominio y configura HTTPS. No expongas el panel por HTTP sin protección.
+
+DESPLIEGUE
+1) Contrata un VPS Linux Ubuntu 24.04 y accede por SSH.
+2) Instala Docker Engine y Docker Compose siguiendo la guía oficial de Docker para Ubuntu.
+3) Sube y descomprime esta carpeta en el VPS.
+4) Copia .env.example a .env y cambia GIVADU_SECRET_KEY por una clave aleatoria larga y GIVADU_ADMIN_PASSWORD por una contraseña única de 16+ caracteres.
+5) Ejecuta: docker compose up -d --build
+6) Visita http://IP-DEL-VPS:8000. Antes de uso público, configura un dominio y HTTPS con Caddy/Nginx; luego activa COOKIE_SECURE=1 y reinicia.
+7) Restringe el panel por firewall/IP o VPN mientras no tenga todas las protecciones de producción.
+8) Haz copias del volumen givadu_data.
+
+ANDROID
+Cuando esté desplegado con HTTPS, abre el dominio en Chrome > menú ⋮ > Añadir a pantalla principal.
+
+SIGUIENTE ETAPA PARA PRODUCCIÓN
+- PostgreSQL + backups automáticos.
+- Proxy/servidor de streaming autorizado para autenticar cada reproducción y aplicar límite real de conexiones.
+- Registro de sesiones, heartbeat, panel de dispositivos y revocación de tokens.
+- Scanner avanzado basado en navegador headless, limitado a sitios autorizados.

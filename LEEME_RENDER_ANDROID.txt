@@ -1,0 +1,65 @@
+GIVADU TV — DESPLIEGUE GRATIS DESDE ANDROID
+===========================================
+
+QUÉ HACE ESTA VERSIÓN
+- Panel web móvil para administrar usuarios, vencimientos y catálogo.
+- Base de datos PostgreSQL persistente en Supabase.
+- Compatible con Render + GitHub.
+- Gunicorn como servidor de producción y health check /health.
+- SQLite solo para pruebas locales.
+
+ANTES DE EMPEZAR
+Necesitas cuentas gratuitas de GitHub, Render y Supabase. No compartas con nadie tu contraseña de administrador, la contraseña de la base de datos ni DATABASE_URL.
+
+PASO 1 — SUBIR A GITHUB DESDE ANDROID
+1. Descarga y descomprime el ZIP en tu teléfono (Archivos > Descargas > ZIP > Extraer).
+2. En Chrome abre https://github.com e inicia sesión.
+3. Pulsa + > New repository.
+4. Nombre: givadu-tv. Puedes elegir Private para que el código no sea público.
+5. Crea el repositorio.
+6. En el repositorio pulsa Add file > Upload files.
+7. Sube los archivos y carpetas que están DENTRO de GIVADU_TV_RENDER (app.py, requirements.txt, render.yaml, etc.). No subas el ZIP como único archivo.
+8. Pulsa Commit changes.
+
+PASO 2 — CREAR BASE DE DATOS SUPABASE
+1. Abre https://supabase.com y crea un proyecto nuevo.
+2. Nombre: givadu-tv. Guarda la contraseña de base de datos en un lugar privado.
+3. Espera a que termine de crear el proyecto.
+4. En el proyecto pulsa Connect.
+5. Selecciona Session pooler (no Transaction pooler).
+6. Copia el URI de PostgreSQL. Debe tener host pooler.supabase.com y puerto 5432.
+7. Sustituye [YOUR-PASSWORD] por la contraseña de base de datos. Si contiene caracteres especiales, codifícala para URL. No pegues esa cadena en GitHub ni en chats públicos.
+
+PASO 3 — CREAR SERVICIO EN RENDER
+1. Abre https://render.com y regístrate.
+2. En Render pulsa New > Blueprint.
+3. Conecta GitHub y autoriza Render para ver el repositorio givadu-tv.
+4. Selecciona el repositorio y la rama main.
+5. Render detectará render.yaml. Revisa que el plan sea Free.
+6. Cuando pida GIVADU_ADMIN_PASSWORD, crea una contraseña única de al menos 16 caracteres. No uses la contraseña de GitHub ni Supabase.
+7. Cuando pida DATABASE_URL, pega la cadena Session pooler de Supabase.
+8. Confirma Apply/Deploy.
+
+PASO 4 — PROBAR
+1. Espera a que Render indique Live.
+2. Abre la URL *.onrender.com que aparece en el servicio.
+3. Inicia sesión con usuario admin y la contraseña que definiste en GIVADU_ADMIN_PASSWORD.
+4. Abre /health al final de la URL. Debe responder status ok.
+5. Crea un usuario de prueba y agrega un elemento de catálogo autorizado.
+6. Para verificar persistencia, espera a que se guarde, abre Render y haz un Manual Deploy si quieres comprobar que los datos siguen ahí. Los datos están en Supabase, no en el disco temporal de Render.
+
+IMPORTANTE SOBRE SUPABASE
+- La cadena Session pooler es adecuada cuando el backend está en una red IPv4 o no tiene conexión IPv6 directa. Usa el URI exacto que entrega Connect; no inventes el host ni el usuario.
+- No uses la cadena Transaction pooler (puerto 6543) para esta configuración.
+- Mantén la contraseña de base de datos privada.
+
+LÍMITES DEL PLAN GRATIS
+- Render Free duerme el servicio después de 15 minutos sin tráfico y el primer acceso puede tardar cerca de un minuto.
+- Render puede reiniciar instancias gratuitas y su disco local es temporal. Por eso esta versión guarda los datos en PostgreSQL externo.
+- Revisa los límites actuales de Supabase Free en su panel. El proveedor puede cambiar cuotas y condiciones.
+- Esto es un panel de administración y lista M3U, no un CDN, relay ni transcodificador. No ofrece ancho de banda de vídeo ilimitado ni uptime 24/7.
+
+SEGURIDAD Y ALCANCE
+- Añade únicamente streams propios o cuyo titular te autorice a distribuirlos.
+- El campo de conexiones máximas se almacena como configuración, pero todavía no bloquea sesiones simultáneas técnicamente.
+- Antes de usar con clientes reales se recomienda añadir CSRF, rate limiting, auditoría, gestión de sesiones y pruebas de recuperación.

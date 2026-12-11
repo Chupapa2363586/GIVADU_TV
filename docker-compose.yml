@@ -1,0 +1,13 @@
+services:
+  givadu:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - givadu_data:/data
+    environment:
+      GIVADU_DB: /data/givadu.db
+volumes:
+  givadu_data:
